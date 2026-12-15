@@ -1,0 +1,51 @@
+name: Sync Neovim theme
+
+on:
+  schedule:
+    - cron: "13 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: &sync_paths
+      - .github/workflows/submonokai-nvim.yml
+      - scripts/sync-submonokai-nvim.sh
+      - tests/sync-submonokai-nvim.sh
+      - submonokai-nvim/**
+  pull_request:
+    paths: *sync_paths
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: sh tests/sync-submonokai-nvim.sh
+
+  sync:
+    needs: verify
+    if: github.repository == 'scruffydan/submonokai' && github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency: sync-submonokai-nvim
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: master
+          fetch-depth: 0
+      - name: Sync and push verified changes
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          before=$(git rev-parse HEAD)
+          sh scripts/sync-submonokai-nvim.sh
+          if [ "$(git rev-parse HEAD)" != "$before" ]; then
+            git push origin HEAD:refs/heads/master
+          fi
