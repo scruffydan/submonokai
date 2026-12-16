@@ -196,13 +196,10 @@ See the [SauceCodePro notes](Fonts/SauceCodePro/README.md), its [font licence](F
 
 New app ports and fixes are welcome. Use the [shared palette](SubMonokai%20Colors.md), name the theme for its target app when the format is ambiguous, and include installation steps in your pull request. For compatibility fixes, include the app version you tested.
 
-### Updating the Neovim subtree
+### Updating the Neovim mirror
 
 Make Neovim and Lualine changes in [submonokai-nvim](https://github.com/scruffydan/submonokai-nvim).
-The [sync workflow](.github/workflows/submonokai-nvim.yml) checks the plugin's
-default branch hourly at minute 13 and imports changes into `submonokai-nvim/`
-on this repository's `master`. To sync sooner, use **Actions → Sync Neovim theme
-→ Run workflow**.
-
-Merge subtree pull requests with **Create a merge commit** so future syncs
-can find the previous import.
+The [sync workflow](.github/workflows/submonokai-nvim.yml) refreshes the read-only
+`submonokai-nvim/` directory from the plugin's default branch hourly at minute 13.
+Each sync replaces any edits made directly in that directory. To refresh it
+sooner, use **Actions → Sync Neovim theme → Run workflow**.
