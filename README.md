@@ -199,12 +199,10 @@ New app ports and fixes are welcome. Use the [shared palette](SubMonokai%20Color
 ### Updating the Neovim subtree
 
 Make Neovim and Lualine changes in [submonokai-nvim](https://github.com/scruffydan/submonokai-nvim).
-The [sync workflow](.github/workflows/submonokai-nvim.yml) checks its `master`
-branch hourly at minute 13, on manual dispatch, and after relevant changes to
-this repository's `master`. It pushes updates to `master` only when the bundled
-directory matches the source tree exactly.
+The [sync workflow](.github/workflows/submonokai-nvim.yml) checks the plugin's
+default branch hourly at minute 13 and imports changes into `submonokai-nvim/`
+on this repository's `master`. To sync sooner, use **Actions → Sync Neovim theme
+→ Run workflow**.
 
-To sync locally, run `sh scripts/sync-submonokai-nvim.sh` from a clean checkout
-with Git subtree installed. It commits changes locally without pushing.
 Merge subtree pull requests with **Create a merge commit** so future syncs
 can find the previous import.

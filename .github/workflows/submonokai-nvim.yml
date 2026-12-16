@@ -4,32 +4,10 @@ on:
   schedule:
     - cron: "13 * * * *"
   workflow_dispatch:
-  push:
-    branches: [master]
-    paths: &sync_paths
-      - .github/workflows/submonokai-nvim.yml
-      - scripts/sync-submonokai-nvim.sh
-      - tests/sync-submonokai-nvim.sh
-      - submonokai-nvim/**
-  pull_request:
-    paths: *sync_paths
-
-permissions:
-  contents: read
 
 jobs:
-  verify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - run: sh tests/sync-submonokai-nvim.sh
-
   sync:
-    needs: verify
-    if: github.repository == 'scruffydan/submonokai' && github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    if: github.repository == 'scruffydan/submonokai' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -38,14 +16,18 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: master
           fetch-depth: 0
-      - name: Sync and push verified changes
+      - name: Import the upstream default branch
         run: |
+          upstream=https://github.com/scruffydan/submonokai-nvim.git
+          git fetch --no-tags "$upstream" HEAD
+          revision=$(git rev-parse FETCH_HEAD)
+          if git diff --quiet HEAD:submonokai-nvim "$revision^{tree}"; then
+            exit 0
+          fi
+
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          before=$(git rev-parse HEAD)
-          sh scripts/sync-submonokai-nvim.sh
-          if [ "$(git rev-parse HEAD)" != "$before" ]; then
-            git push origin HEAD:refs/heads/master
-          fi
+          git subtree merge --prefix=submonokai-nvim --squash "$revision" "$upstream"
+          git diff --exit-code HEAD:submonokai-nvim "$revision^{tree}"
+          git push origin HEAD:refs/heads/master
